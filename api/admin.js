@@ -98,6 +98,9 @@ module.exports = async (req, res) => {
   } catch (e) {
     if (e instanceof Bad) return res.status(400).json({ error: e.message });
     console.error(e);
-    return res.status(500).json({ error: 'Terjadi kesalahan di server' });
+    // Detail hanya dikirim ke admin yang sudah login (tidak memuat key)
+    const cause = e && e.cause && (e.cause.code || e.cause.message) ? ' [' + (e.cause.code || e.cause.message) + ']' : '';
+    const detail = String((e && e.message) || e).slice(0, 300) + cause;
+    return res.status(500).json({ error: 'Server error: ' + detail });
   }
 };
